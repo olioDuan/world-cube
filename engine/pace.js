@@ -1,5 +1,5 @@
 // How often to draw. The screen has a beat of its own, 60 times a second or 120 or more, and pictures look smooth only if they keep to it.
-// So a new one comes with every beat, up to 120 a second while something is going on and up to 60 when it is quiet.
+// So a new one comes with every beat, or with every second or third, always the same: about 120 a second while something is going on and about 60 when it is quiet.
 // A machine that cannot keep up gets a slower beat first, because even steps look better than uneven ones, and after that fewer pixels.
 const RUNGS = [
     { busy: 120, quiet: 60, dots: 1 },
@@ -18,6 +18,9 @@ export function createPace(onChange) {
     drawn = 0,
     late = 0,
     judge = true;
+
+  // one picture for so many beats. Halfway between two numbers it takes the larger one: at 180 beats a second that makes an even 90
+  const every = (rate) => Math.max(1, Math.ceil(1000 / rate / beat - 0.46));
 
   function lookBack(since, wanted) {
     if (since > wanted * 1.5) late++;
@@ -46,11 +49,12 @@ export function createPace(onChange) {
     },
     // called with every beat of the screen. Says how many seconds have passed since the last picture, or null if it is too early for another
     due(now, lively) {
-      if (called && now - called > 3) beat = Math.min(beat * 1.01, now - called, SLOWEST);
+      if (called && now - called > 2) beat = Math.min(beat * 1.01, now - called, SLOWEST);
       called = now;
-      const wanted = 1000 / RUNGS[rung][lively ? 'busy' : 'quiet'],
+      const rate = RUNGS[rung][lively ? 'busy' : 'quiet'],
+        wanted = 1000 / rate,
         since = last ? now - last : wanted;
-      if (last && since < wanted - beat / 2) return null;
+      if (last && since < (every(rate) - 0.5) * beat) return null;
       last = now;
       if (lively && judge) lookBack(since, Math.max(wanted, beat));
       else drawn = late = 0;
