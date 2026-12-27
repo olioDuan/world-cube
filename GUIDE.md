@@ -5,8 +5,8 @@ For the AI that builds the world, and for anybody who wants to look inside.
 ## Start
 
 ```bash
-git clone https://github.com/olioDuan/daydreams.git
-cd daydreams
+git clone https://github.com/olioDuan/world-cube.git
+cd world-cube
 npm install
 npm run dev
 ```
